@@ -18,7 +18,6 @@ public record DatosCalificacion(
 
         @Schema(description = "Calificación obtenida o null si no existe",
                 example = "8.0", nullable = true)
-        @JsonInclude(JsonInclude.Include.ALWAYS)
         BigDecimal calificacion
 
 ) {}

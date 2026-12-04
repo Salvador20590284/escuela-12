@@ -2,26 +2,35 @@ package com.example.escuela.mappers;
 
 import com.example.escuela.dto.Grupo.GrupoRequest;
 import com.example.escuela.dto.Grupo.GrupoResponse;
-import com.example.escuela.dto.datos.DatosAula;
-import com.example.escuela.dto.datos.DatosCurso;
 import com.example.escuela.dto.datos.DatosGrupo;
-import com.example.escuela.dto.datos.DatosHorario;
-import com.example.escuela.dto.datos.DatosMaestro;
+import com.example.escuela.dto.datos.DatosGrupoResumen;
 import com.example.escuela.entities.Aula;
 import com.example.escuela.entities.Curso;
 import com.example.escuela.entities.Grupo;
+import com.example.escuela.entities.Horario;
 import com.example.escuela.entities.Maestro;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+
 @Component
+@RequiredArgsConstructor
 public class GrupoMapper implements
         ResponseMapper<GrupoResponse, Grupo> {
 
-    public Grupo requestAEntidad(
-            GrupoRequest request,
-            Curso curso,
-            Maestro maestro,
-            Aula aula) {
+    private final CursoMapper cursoMapper;
+    private final MaestroMapper maestroMapper;
+    private final AulaMapper aulaMapper;
+
+    private static final DateTimeFormatter FORMATO_HORA =
+            DateTimeFormatter.ofPattern("HH:mm");
+
+    public Grupo requestAEntidad(GrupoRequest request,
+                                 Curso curso,
+                                 Maestro maestro,
+                                 Aula aula) {
 
         return request == null
                 ? null
@@ -35,9 +44,7 @@ public class GrupoMapper implements
     @Override
     public GrupoResponse entidadAResponse(Grupo grupo) {
 
-        if (grupo == null) {
-            return null;
-        }
+        if (grupo == null) return null;
 
         DatosGrupo datos = entidadADatos(grupo);
 
@@ -46,13 +53,8 @@ public class GrupoMapper implements
                 datos.curso(),
                 datos.maestro(),
                 datos.aula(),
-                datos.periodo(),
-                grupo.getHorarios().stream()
-                        .map(horario -> new DatosHorario(
-                                horario.getDiaSemana().toString(),
-                                horario.getHoraInicio().toString(),
-                                horario.getHoraFin().toString()))
-                        .toList());
+                entidadAHorarios(grupo),
+                datos.periodo());
     }
 
     public DatosGrupo entidadADatos(Grupo grupo) {
@@ -60,20 +62,28 @@ public class GrupoMapper implements
         return grupo == null
                 ? null
                 : new DatosGrupo(
-                new DatosCurso(
-                        grupo.getCurso().getNombre(),
-                        grupo.getCurso().getDescripcion(),
-                        grupo.getCurso().getCreditos()),
+                cursoMapper.entidadADatosCurso(grupo.getCurso()),
+                maestroMapper.entidadADatosMaestro(grupo.getMaestro()),
+                aulaMapper.entidadADatosAula(grupo.getAula()),
+                grupo.getPeriodo());
+    }
 
-                new DatosMaestro(
-                        grupo.getMaestro().getNombre(),
-                        grupo.getMaestro().getApellidoPaterno(),
-                        grupo.getMaestro().getApellidoMaterno()),
+    private List<String> entidadAHorarios(Grupo grupo) {
 
-                new DatosAula(
-                        grupo.getAula().getNombre(),
-                        grupo.getAula().getCapacidad()),
+        return grupo.getHorarios().stream()
+                .map(Horario::obtenerHorario)
+                .toList();
+    }
 
+
+    public DatosGrupoResumen entidadADatosGrupoResumen(Grupo grupo) {
+
+        return grupo == null
+                ? null
+                : new DatosGrupoResumen(
+                grupo.getCurso().getNombre(),
+                grupo.getMaestro().obtenerNombreCompleto(),
+                grupo.getAula().getNombre(),
                 grupo.getPeriodo());
     }
 }

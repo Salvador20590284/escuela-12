@@ -2,7 +2,6 @@ package com.example.escuela.dto.Grupo;
 
 import com.example.escuela.dto.datos.DatosAula;
 import com.example.escuela.dto.datos.DatosCurso;
-import com.example.escuela.dto.datos.DatosHorario;
 import com.example.escuela.dto.datos.DatosMaestro;
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -14,56 +13,45 @@ public record GrupoResponse(
         @Schema(description = "ID del grupo", example = "1")
         Long id,
 
-        @Schema(
-                description = "Datos del curso",
+        @Schema(description = "Datos del curso",
                 example = """
                         {
-                            "nombre": "Matemáticas I",
-                            "descripcion": "Curso de cálculo integral",
-                            "creditos": 5
+                        "nombre": "Matemáticas I",
+                            "descripcion": "Fundamentos matemáticos para nivel básico",
+                            "creditos": 6
                         }
-                        """
-        )
+                        """)
         DatosCurso curso,
 
-        @Schema(
-                description = "Datos del maestro",
+        @Schema(description = "Datos del maestro",
                 example = """
                         {
-                            "nombre": "Juan",
-                            "apellidoPaterno": "Pérez",
-                            "apellidoMaterno": "García"
+                            "nombre": "Laura Martínez Martínez",
+                            "email": "laura.martinez@escuela.com",
+                            "telefono": "5551010789"
                         }
-                        """
-        )
+                        """)
         DatosMaestro maestro,
 
-        @Schema(
-                description = "Datos del aula",
+        @Schema(description = "Datos del aula",
                 example = """
                         {
                             "nombre": "Aula 101",
                             "capacidad": 30
                         }
-                        """
-        )
+                        """)
         DatosAula aula,
 
-        @Schema(description = "Periodo del grupo", example = "2026-02")
-        String periodo,
-
-        @Schema(
-                description = "Horarios del grupo",
+        @Schema(description = "Horarios del grupo",
                 example = """
                         [
-                            {
-                                "dia": "LUNES",
-                                "horaInicio": "08:00",
-                                "horaFin": "10:00"
-                            }
+                            "Lunes 08:00 - 10:00",
+                            "Miércoles 08:00 - 10:00"
                         ]
-                        """
-        )
-        List<DatosHorario> horarios
+                        """)
+        List<String> horarios,
+
+        @Schema(description = "Periodo del grupo", example = "2026-01")
+        String periodo
 
 ) {}

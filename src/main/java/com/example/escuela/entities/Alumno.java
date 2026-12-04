@@ -2,9 +2,7 @@ package com.example.escuela.entities;
 
 import com.example.escuela.utils.StringCustomUtils;
 import jakarta.persistence.*;
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -16,7 +14,9 @@ import java.util.Objects;
 @Entity
 @Table(name = "ALUMNOS")
 @NoArgsConstructor
+@AllArgsConstructor
 @Getter
+@Builder
 public class Alumno {
 
     @Id
@@ -41,59 +41,77 @@ public class Alumno {
             nullable = false, unique = true)
     private String matricula;
 
+    @Builder.Default
     @Column(name = "FECHA_INGRESO", updatable = false)
-    private LocalDate fechaIngreso;
+    private LocalDate fechaIngreso = LocalDate.now();
 
+    @Builder.Default
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "alumno")
     private List<Inscripcion> inscripciones = new ArrayList<>();
 
-    public static Alumno create(
-            String nombre,
-            String apellidoPaterno,
-            String apellidoMaterno,
-            String email,
-            String matricula) {
 
-        validarDatos(nombre, apellidoPaterno,
-                apellidoMaterno, email, matricula);
-
-        Alumno alumno = new Alumno();
-
-        alumno.nombre = nombre;
-        alumno.apellidoPaterno = apellidoPaterno;
-        alumno.apellidoMaterno = apellidoMaterno;
-        alumno.email = email;
-        alumno.matricula = matricula;
-        alumno.fechaIngreso = LocalDate.now();
-
-        return alumno;
+    public String obtenerNombreCompleto() {
+        return String.join(" ",
+                this.getNombre(),
+                this.getApellidoPaterno(),
+                this.getApellidoMaterno());
     }
 
-    public void actualizar(
-            String nombre,
-            String apellidoPaterno,
-            String apellidoMaterno,
-            String email,
-            String matricula) {
+    private static void validarDatos(String nombre, String apellidoPaterno, String apellidoMaterno) {
 
-        validarDatos(nombre, apellidoPaterno,
-                apellidoMaterno, email, matricula);
+        StringCustomUtils.validarTamanio(nombre, 1, 50,
+                "El nombre es requerido y debe tener entre 1 y 50 caracteres");
 
-        this.nombre = nombre;
-        this.apellidoPaterno = apellidoPaterno;
-        this.apellidoMaterno = apellidoMaterno;
+        StringCustomUtils.validarTamanio(apellidoPaterno, 1, 50,
+                "El apellido paterno es requerido y debe tener entre 1 y 50 caracteres");
+
+        StringCustomUtils.validarTamanio(apellidoMaterno, 1, 50,
+                "El apellido materno es requerido y debe tener entre 1 y 50 caracteres");
+    }
+
+    public void asignarDatosAcademicos(String email, String matricula) {
+
+        StringCustomUtils.validarNoVacio(email,
+                "El email es requerido");
+
+        StringCustomUtils.validarNoVacio(matricula,
+                "La matrícula es requerida");
+
+        email = email.toLowerCase().trim();
+        matricula = matricula.trim();
+
+        StringCustomUtils.validarTamanio(email, 1, 100,
+                "El email es requerido y debe tener entre 1 y 100 caracteres");
+
+        StringCustomUtils.validarTamanio(matricula, 10, 10,
+                "La matrícula es requerida y debe tener exactamente 10 caracteres");
+
         this.email = email;
         this.matricula = matricula;
     }
 
-    public boolean hayCambiosDatosPersonales(
-            String nombre,
-            String apellidoPaterno,
-            String apellidoMaterno) {
 
-        return !Objects.equals(this.nombre, nombre)
-                || !Objects.equals(this.apellidoPaterno, apellidoPaterno)
-                || !Objects.equals(this.apellidoMaterno, apellidoMaterno);
+    public boolean cambioEnDatos(String nombre, String apellidoPaterno,
+                                 String apellidoMaterno) {
+
+        validarDatos(nombre, apellidoPaterno, apellidoMaterno);
+
+        return !this.nombre.equals(nombre) ||
+                !this.apellidoPaterno.equals(apellidoPaterno) ||
+                !this.apellidoMaterno.equals(apellidoMaterno);
+    }
+
+    public void actualizar(String nombre, String apellidoPaterno,
+                           String apellidoMaterno, String email,
+                           String matricula) {
+
+        validarDatos(nombre, apellidoPaterno, apellidoMaterno);
+
+        asignarDatosAcademicos(email, matricula);
+
+        this.nombre = nombre.trim();
+        this.apellidoPaterno = apellidoPaterno.trim();
+        this.apellidoMaterno = apellidoMaterno.trim();
     }
 
     public BigDecimal calcularPromedio() {
@@ -118,26 +136,14 @@ public class Alumno {
                 RoundingMode.HALF_UP);
     }
 
-    private static void validarDatos(
-            String nombre,
-            String apellidoPaterno,
-            String apellidoMaterno,
-            String email,
-            String matricula) {
+    public static Alumno crear(String nombre, String apellidoPaterno, String apellidoMaterno) {
 
-        StringCustomUtils.validarTamanio(nombre, 1, 50,
-                "El nombre debe contener entre 1 y 50 caracteres");
+        validarDatos(nombre, apellidoPaterno, apellidoMaterno);
 
-        StringCustomUtils.validarTamanio(apellidoPaterno, 1, 50,
-                "El apellido paterno debe contener entre 1 y 50 caracteres");
-
-        StringCustomUtils.validarTamanio(apellidoMaterno, 1, 50,
-                "El apellido materno debe contener entre 1 y 50 caracteres");
-
-        StringCustomUtils.validarTamanio(email, 1, 100,
-                "El email debe contener entre 1 y 100 caracteres");
-
-        StringCustomUtils.validarTamanio(matricula, 10, 10,
-                "La matrícula debe contener exactamente 10 caracteres");
+        return Alumno.builder()
+                .nombre(nombre.trim())
+                .apellidoPaterno(apellidoPaterno.trim())
+                .apellidoMaterno(apellidoMaterno.trim())
+                .build();
     }
 }

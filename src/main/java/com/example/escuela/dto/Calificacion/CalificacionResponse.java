@@ -1,24 +1,24 @@
 package com.example.escuela.dto.Calificacion;
 
+import com.example.escuela.dto.datos.DatosInscripcion;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 
 @Schema(description = "Información de una calificación")
 public record CalificacionResponse(
 
-        @Schema(description = "ID de la calificación", example = "1")
+        @Schema(description = "ID de la calificación", example = "2")
         Long id,
 
-        @Schema(description = "ID de la inscripción", example = "1")
-        Long idInscripcion,
+        @Schema(description = "Datos de la inscripción")
+        DatosInscripcion inscripcion,
 
-        @Schema(description = "Calificación obtenida", example = "9.5")
+        @Schema(description = "Calificación obtenida", example = "8.5")
         BigDecimal calificacion,
 
         @Schema(description = "Fecha de registro de la calificación",
-                example = "2026-11-29")
-        LocalDate fechaRegistro
+                example = "11/02/2026")
+        String fechaRegistro
 
 ) {}

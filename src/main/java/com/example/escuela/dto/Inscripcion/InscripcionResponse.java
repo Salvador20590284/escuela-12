@@ -1,8 +1,10 @@
 package com.example.escuela.dto.Inscripcion;
 
 import com.example.escuela.dto.datos.DatosAlumno;
-import com.example.escuela.dto.datos.DatosGrupo;
+import com.example.escuela.dto.datos.DatosGrupoResumen;
 import io.swagger.v3.oas.annotations.media.Schema;
+
+import java.math.BigDecimal;
 
 @Schema(description = "Información de una inscripción")
 public record InscripcionResponse(
@@ -10,41 +12,33 @@ public record InscripcionResponse(
         @Schema(description = "ID de la inscripción", example = "1")
         Long id,
 
-        @Schema(
-                description = "Datos del alumno inscrito",
+        @Schema(description = "Datos del alumno inscrito",
                 example = """
                         {
-                            "nombre": "Pedro",
-                            "apellidoPaterno": "López",
-                            "apellidoMaterno": "García",
-                            "matricula": "2026001234"
+                            "nombre": "Juan Pérez López",
+                            "matricula": "A2025001",
+                            "email": "juan.perez@alumnos.com",
+                            "fechaIngreso": "10/01/2025"
                         }
-                        """
-        )
+                        """)
         DatosAlumno alumno,
 
-        @Schema(
-                description = "Datos del grupo",
+        @Schema(description = "Datos del grupo",
                 example = """
                         {
-                            "curso": {
-                                "nombre": "Matemáticas I",
-                                "descripcion": "Curso de cálculo integral",
-                                "creditos": 5
-                            },
-                            "maestro": {
-                                "nombre": "Juan",
-                                "apellidoPaterno": "Pérez",
-                                "apellidoMaterno": "García"
-                            },
-                            "aula": {
-                                "nombre": "Aula 101",
-                                "capacidad": 30
-                            },
-                            "periodo": "2026-02"
+                            "curso": "Matemáticas I",
+                            "maestro": "Laura Martínez Martínez",
+                            "aula": "Aula 101",
+                            "periodo": "2025-01"
                         }
-                        """
-        )
-        DatosGrupo grupo
+                        """)
+        DatosGrupoResumen grupo,
+
+        @Schema(description = "Calificación del alumno", nullable = true)
+        BigDecimal calificacion,
+
+        @Schema(description = "Fecha de inscripción",
+                example = "11/02/2026")
+        String fechaInscripcion
 
 ) {}

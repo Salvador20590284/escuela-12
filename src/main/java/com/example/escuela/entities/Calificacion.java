@@ -3,7 +3,6 @@ package com.example.escuela.entities;
 import com.example.escuela.exceptions.DatoInvalidoException;
 import com.example.escuela.utils.ValoresNumericosUtils;
 import jakarta.persistence.*;
-import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -11,14 +10,12 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "CALIFICACIONES")
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
-@Getter
+@Getter @Builder
 public class Calificacion {
 
     @Id
@@ -26,15 +23,17 @@ public class Calificacion {
     @Column(name = "ID_CALIFICACION")
     private Long id;
 
-    @Column(name = "CALIFICACION")
+    @Column(name = "CALIFICACION", nullable = false,
+            precision = 3, scale = 1)
     private BigDecimal calificacion;
 
     @Builder.Default
-    @Column(name = "FECHA_REGISTRO", nullable = false)
+    @Column(name = "FECHA_REGISTRO", nullable = false, updatable = false)
     private LocalDate fechaRegistro = LocalDate.now();
 
-    @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "ID_INSCRIPCION", nullable = false, unique = true)
+    @OneToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "ID_INSCRIPCION",
+            nullable = false, unique = true, updatable = false)
     private Inscripcion inscripcion;
 
     public static Calificacion create(Inscripcion inscripcion,
@@ -49,7 +48,6 @@ public class Calificacion {
         return Calificacion.builder()
                 .inscripcion(inscripcion)
                 .calificacion(calificacion)
-                .fechaRegistro(LocalDate.now())
                 .build();
     }
 
@@ -61,6 +59,10 @@ public class Calificacion {
     }
 
     private static void validarDatos(BigDecimal calificacion) {
+
+        if (calificacion == null) {
+            throw new DatoInvalidoException("Calificación requerida");
+        }
 
         ValoresNumericosUtils.validarRangoBigDecimal(
                 calificacion, BigDecimal.ZERO, BigDecimal.TEN,

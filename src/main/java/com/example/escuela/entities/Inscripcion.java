@@ -8,7 +8,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "INSCRIPCIONES", uniqueConstraints = @UniqueConstraint(
@@ -26,11 +25,11 @@ public class Inscripcion {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "ID_ALUMNO", nullable = false, updatable = false)
+    @JoinColumn(name = "ID_ALUMNO", nullable = false)
     private Alumno alumno;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "ID_GRUPO", nullable = false, updatable = false)
+    @JoinColumn(name = "ID_GRUPO", nullable = false)
     private Grupo grupo;
 
     @Column(name = "FECHA_INSCRIPCION", updatable = false)
@@ -48,6 +47,14 @@ public class Inscripcion {
                 .grupo(grupo)
                 .fechaInscripcion(LocalDate.now())
                 .build();
+    }
+
+    public void actualizar(Alumno alumno, Grupo grupo) {
+
+        validarDatos(alumno, grupo);
+
+        this.alumno = alumno;
+        this.grupo = grupo;
     }
 
     private static void validarDatos(Alumno alumno, Grupo grupo) {

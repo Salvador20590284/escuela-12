@@ -12,13 +12,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "GRUPOS", uniqueConstraints =  @UniqueConstraint(
+@Table(name = "GRUPOS", uniqueConstraints = @UniqueConstraint(
         name = "GRUPO_CU_MA_AU_PE_UK",
         columnNames = {"ID_CURSO", "ID_MAESTRO", "ID_AULA", "PERIODO"}
 ))
 @NoArgsConstructor
 @AllArgsConstructor
-@Getter @Builder
+@Builder
+@Getter
 public class Grupo {
 
     @Id
@@ -88,7 +89,12 @@ public class Grupo {
             throw new DatoInvalidoException("Aula requerida");
         }
 
-        StringCustomUtils.validarTamanio(periodo, 1, 20,
-                "El periodo debe contener entre 1 y 20 caracteres");
+        StringCustomUtils.validarNoVacio(periodo,
+                "El periodo es requerido");
+
+        if (!periodo.matches("^\\d{4}-(0[1-9]|1[0-2])$")) {
+            throw new DatoInvalidoException(
+                    "El periodo debe tener el formato yyyy-MM, por ejemplo 2026-01");
+        }
     }
 }

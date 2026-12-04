@@ -2,8 +2,9 @@ package com.example.escuela.mappers;
 
 import com.example.escuela.dto.Horario.HorarioRequest;
 import com.example.escuela.dto.Horario.HorarioResponse;
-import com.example.escuela.entities.Horario;
 import com.example.escuela.entities.Grupo;
+import com.example.escuela.entities.Horario;
+import com.example.escuela.enums.DiaSemana;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -14,14 +15,15 @@ public class HorarioMapper implements
 
     private final GrupoMapper grupoMapper;
 
-    public Horario requestAEntidad(
-            HorarioRequest request, Grupo grupo) {
+    public Horario requestAEntidad(HorarioRequest request,
+                                   Grupo grupo,
+                                   DiaSemana diaSemana) {
 
         return request == null
                 ? null
                 : Horario.create(
                 grupo,
-                request.dia(),
+                diaSemana,
                 request.horaInicio(),
                 request.horaFin());
     }
@@ -33,9 +35,8 @@ public class HorarioMapper implements
                 ? null
                 : new HorarioResponse(
                 horario.getId(),
-                grupoMapper.entidadADatos(horario.getGrupo()),
-                horario.getDiaSemana(),
-                horario.getHoraInicio(),
-                horario.getHoraFin());
+                grupoMapper.entidadADatosGrupoResumen(
+                        horario.getGrupo()),
+                horario.obtenerHorario());
     }
 }

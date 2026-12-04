@@ -55,6 +55,11 @@ public class CrudController<RQ, RS, S extends CrudService<RQ, RS>> {
     @PostMapping
     @Operation(summary = "Registrar un nuevo recurso")
     @ApiResponse(responseCode = "201", description = "Registro creado correctamente")
+    @ApiResponse(responseCode = "404",
+            description = "No existe alguno de los registros relacionados",
+            content = @Content(
+                    mediaType = "application/problem+json",
+                    schema = @Schema(implementation = ProblemaDoc.class)))
     @ApiResponse(responseCode = "409", description = "Conflicto con los datos enviados",
             content = @Content(mediaType = "application/problem+json",
                     schema = @Schema(implementation = ProblemaDoc.class)))

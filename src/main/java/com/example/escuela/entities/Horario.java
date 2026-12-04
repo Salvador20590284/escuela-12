@@ -61,7 +61,7 @@ public class Horario {
         this.horaFin = horaFin;
     }
 
-    private static void validarDatos(Grupo grupo,
+    public static void validarDatos(Grupo grupo,
                                      DiaSemana dia,
                                      String horaInicio,
                                      String horaFin) {
@@ -88,4 +88,15 @@ public class Horario {
                     "La hora de finalización debe ser posterior a la de inicio");
         }
     }
+
+    public String obtenerHorario() {
+
+        return diaSemana.getDescripcion()
+                + " " + horaInicio
+                + " - " + horaFin;
+    }
+
+
+
+
 }

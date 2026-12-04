@@ -35,7 +35,6 @@ public class Maestro {
     private String email;
 
     @Column(name = "TELEFONO", length = 10, nullable = false, unique = true)
-    //pendiente rango de telefono
     private String telefono;
 
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "maestro")

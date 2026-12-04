@@ -16,9 +16,9 @@ import java.util.List;
 
 @Entity
 @Table(name = "CURSOS")
-@NoArgsConstructor(access = AccessLevel.PROTECTED)
-@AllArgsConstructor(access = AccessLevel.PRIVATE)
-@Builder(access = AccessLevel.PRIVATE)
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 @Getter
 public class Curso {
 

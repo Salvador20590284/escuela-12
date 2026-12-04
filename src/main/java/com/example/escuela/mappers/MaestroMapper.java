@@ -3,6 +3,7 @@ package com.example.escuela.mappers;
 import com.example.escuela.dto.Maestro.MaestroRequest;
 import com.example.escuela.dto.Maestro.MaestroResponse;
 import com.example.escuela.dto.datos.DatosCurso;
+import com.example.escuela.dto.datos.DatosMaestro;
 import com.example.escuela.entities.Grupo;
 import com.example.escuela.entities.Maestro;
 import lombok.RequiredArgsConstructor;
@@ -52,5 +53,15 @@ public class MaestroMapper implements
                 .map(cursoMapper::entidadADatosCurso)
                 .distinct()
                 .toList();
+    }
+
+    public DatosMaestro entidadADatosMaestro(Maestro maestro) {
+
+        return maestro == null
+                ? null
+                : new DatosMaestro(
+                maestro.obtenerNombreCompleto(),
+                maestro.getEmail(),
+                maestro.getTelefono());
     }
 }

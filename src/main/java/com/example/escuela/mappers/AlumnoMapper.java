@@ -2,61 +2,78 @@ package com.example.escuela.mappers;
 
 import com.example.escuela.dto.Alumno.AlumnoRequest;
 import com.example.escuela.dto.Alumno.AlumnoResponse;
+import com.example.escuela.dto.datos.DatosAlumno;
 import com.example.escuela.dto.datos.DatosCalificacion;
 import com.example.escuela.entities.Alumno;
 import com.example.escuela.utils.StringCustomUtils;
 import org.springframework.stereotype.Component;
 
-@Component
-public class AlumnoMapper implements
-        ResponseMapper<AlumnoResponse, Alumno> {
+import java.math.BigDecimal;
+import java.util.List;
 
+@Component
+public class AlumnoMapper implements CommonMapper <AlumnoRequest,AlumnoResponse, Alumno> {
+
+    @Override
     public Alumno requestAEntidad(
-            AlumnoRequest request,
-            String email,
-            String matricula) {
+            AlumnoRequest request) {
 
         return request == null
                 ? null
-                : Alumno.create(
+                : Alumno.crear(
                 request.nombre(),
                 request.apellidoPaterno(),
-                request.apellidoMaterno(),
-                email,
-                matricula);
+                request.apellidoMaterno());
+    }
+
+    public Alumno requestAEntidad(AlumnoRequest request, String email, String matricula) {
+
+        if (request == null) return null;
+
+        Alumno alumno = requestAEntidad(request);
+        alumno.asignarDatosAcademicos(email, matricula);
+        return alumno;
     }
 
     @Override
-    public AlumnoResponse entidadAResponse(Alumno alumno) {
+    public AlumnoResponse entidadAResponse(Alumno entidad) {
+
+        return entidad == null
+                ? null
+                : new AlumnoResponse(
+                entidad.getId(),
+                entidad.obtenerNombreCompleto(),
+                entidad.getEmail(),
+                entidad.getMatricula(),
+                StringCustomUtils.localDateAString(entidad.getFechaIngreso()),
+                entidadADatosCalificacion(entidad),
+                entidad.calcularPromedio());
+    }
+
+    private List<DatosCalificacion> entidadADatosCalificacion(Alumno entidad) {
+
+        if (entidad == null || entidad.getInscripciones() == null || entidad.getInscripciones().isEmpty())
+            return List.of();
+
+        return entidad.getInscripciones().stream()
+                .map(inscripcion -> new DatosCalificacion(
+                        inscripcion.getGrupo().getCurso().getNombre(),
+                        inscripcion.getGrupo().getPeriodo(),
+                        inscripcion.getCalificacion() != null
+                                ? inscripcion.getCalificacion().getCalificacion()
+                                : null
+                )).toList();
+    }
+
+    public DatosAlumno entidadADatosAlumno(Alumno alumno) {
 
         return alumno == null
                 ? null
-                : new AlumnoResponse(
-                alumno.getId(),
-
-                alumno.getNombre() + " " +
-                        alumno.getApellidoPaterno() + " " +
-                        alumno.getApellidoMaterno(),
-
-                alumno.getEmail(),
+                : new DatosAlumno(
+                alumno.obtenerNombreCompleto(),
                 alumno.getMatricula(),
-
+                alumno.getEmail(),
                 StringCustomUtils.localDateAString(
-                        alumno.getFechaIngreso()),
-
-                alumno.getInscripciones().stream()
-                        .map(inscripcion -> new DatosCalificacion(
-                                inscripcion.getGrupo()
-                                        .getCurso().getNombre(),
-
-                                inscripcion.getGrupo().getPeriodo(),
-
-                                inscripcion.getCalificacion() == null
-                                        ? null
-                                        : inscripcion.getCalificacion()
-                                        .getCalificacion()))
-                        .toList(),
-
-                alumno.calcularPromedio());
+                        alumno.getFechaIngreso()));
     }
 }
